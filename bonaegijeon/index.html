@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>보내기 전 — 발송 전 메시지 접수창구</title>
+  <meta name="description" content="보내기 망설여지는 메시지를 받는 사람 입장에서 먼저 읽어 보고, 할 말은 지키면서 다듬어 드립니다.">
+  <meta name="theme-color" content="#1E3550">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="counter">
+    <div class="counter-inner">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="2.5"/>
+          <circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2.4"/>
+          <path d="M14 18h20v13H14z M14 18l10 7 10-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h1>보내기 전</h1>
+          <p class="tagline">보내기 전에 한 번, 받는 분 입장에서 읽어 드립니다</p>
+        </div>
+      </div>
+      <p class="ticket" aria-label="접수번호">No. <span id="ticket">0000</span></p>
+    </div>
+  </header>
+
+  <main class="desk">
+    <!-- 접수증 -->
+    <form class="slip" id="form" autocomplete="off">
+      <div class="slip-head">
+        <h2>발송 전 접수증</h2>
+        <p>세 칸만 채우면 됩니다</p>
+      </div>
+
+      <fieldset class="field">
+        <legend><span class="num">1</span>받는 분</legend>
+        <div class="chips" id="relation" role="radiogroup" aria-label="받는 분"></div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend><span class="num">2</span>용건</legend>
+        <div class="chips" id="purpose" role="radiogroup" aria-label="용건"></div>
+      </fieldset>
+
+      <div class="field">
+        <label class="legend" for="message"><span class="num">3</span>보낼 내용</label>
+        <div class="letter">
+          <textarea id="message" rows="5" maxlength="500" placeholder="보내려던 메시지를 그대로 붙여 넣으세요"></textarea>
+        </div>
+        <div class="under">
+          <div class="samples" id="samples" aria-label="예시 넣기"></div>
+          <span class="count"><span id="count">0</span>/500</span>
+        </div>
+        <details class="extra">
+          <summary>덧붙일 말 (선택)</summary>
+          <input id="extra" type="text" maxlength="100" placeholder="예: 평소에 장난을 많이 치는 사이예요">
+        </details>
+      </div>
+
+      <button class="submit" id="submit" type="submit">접수하기</button>
+      <p class="privacy">메시지는 저장하지 않아요. 이름·계좌번호는 지우고 넣어 주세요.</p>
+    </form>
+
+    <!-- 회신 -->
+    <section class="reply" id="reply" aria-live="polite">
+      <div class="airmail" aria-hidden="true"></div>
+      <div class="reply-body" id="reply-body">
+        <div class="waiting">
+          <svg viewBox="0 0 120 80" class="envelope" aria-hidden="true">
+            <rect x="6" y="10" width="108" height="64" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/>
+            <path d="M6 13 L60 50 L114 13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+          </svg>
+          <h2>회신 봉투</h2>
+          <p>왼쪽 접수증에 받는 분, 용건, 보낼 내용을 적고 <strong>접수하기</strong>를 누르세요.</p>
+          <ol class="steps">
+            <li>받는 분 입장에서 먼저 읽어 보고 <b>판정 도장</b>을 찍어요</li>
+            <li>오해받을 수 있는 부분에 <b>밑줄과 메모</b>를 붙여요</li>
+            <li>할 말은 지킨 채, <b>부드럽게 ↔ 분명하게</b> 고쳐 써 드려요</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>보내기 전은 AI(Gemini)가 예측한 의견을 보여줍니다. 실제 상대의 반응과 다를 수 있고, 최종 판단은 보내는 분이 합니다.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

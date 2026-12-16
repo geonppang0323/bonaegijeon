@@ -1,0 +1,20 @@
+{
+  "name": "보내기 전",
+  "short_name": "보내기 전",
+  "description": "보내기 망설여지는 메시지를 받는 사람 입장에서 먼저 읽어 봅니다.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#EBE0C8",
+  "theme_color": "#1E3550",
+  "lang": "ko",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "share_target": {
+    "action": "/",
+    "method": "GET",
+    "params": { "title": "title", "text": "text" }
+  }
+}
