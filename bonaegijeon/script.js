@@ -194,7 +194,7 @@ function renderResult() {
 
     ${(d.rewrites || []).length === 3 ? `
     <section class="block rewrite">
-      <h3>할 말은 지키고, 이렇게 고쳐 볼까요?</h3>
+      <h3>${d.signal === "green" ? "이대로 보내도 좋아요. 다른 느낌이 필요하면" : "할 말은 지키고, 이렇게 고쳐 볼까요?"}</h3>
       <div class="slider">
         <input type="range" id="level" min="0" max="2" step="1" value="${state.level}" aria-label="부드러움과 분명함 정도" aria-valuetext="${LEVELS[state.level]}">
         <div class="ticks">${LEVELS.map((l, i) => `<button type="button" data-l="${i}" aria-pressed="${i === state.level}">${l}</button>`).join("")}</div>
