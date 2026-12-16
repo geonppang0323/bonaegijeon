@@ -20,6 +20,7 @@ const STAMP = {
   green: { text: "발송 가능", sub: "그대로 보내셔도 좋습니다" },
   yellow: { text: "재검토", sub: "오해받을 수 있는 부분이 있어요" },
   red: { text: "반송 권장", sub: "이대로 보내면 관계가 상할 수 있어요" },
+  plain: { text: "간단 점검", sub: "AI 판단 없이 표현만 확인했어요" },
 };
 const LEVELS = ["부드럽게", "중간", "분명하게"];
 
@@ -162,14 +163,14 @@ function renderResult() {
       </div>
     </div>
 
-    ${d.mode === "rule" ? `<p class="notice">AI 연결이 원활하지 않아 <b>간단 점검</b>만 했어요. 잠시 후 다시 접수하면 고쳐 쓴 문장까지 받을 수 있어요.</p>` : ""}
+    ${d.mode === "rule" ? `<p class="notice">AI 연결이 원활하지 않아 <b>간단 점검</b>만 했어요. 잠시 후 다시 접수하면 받는 분 반응과 고쳐 쓴 문장까지 받을 수 있어요.${d.reason ? `<span class="reason">사유: ${esc(d.reason)}</span>` : ""}</p>` : ""}
     ${d.mode === "mock" ? `<p class="notice">예시 모드로 보여주는 결과예요.</p>` : ""}
 
     <section class="block">
       <h3>보낼 내용</h3>
       <div class="original">${highlight(d.message, d.issues || [])}</div>
       ${(d.issues || []).length ? `<ol class="memos">${d.issues.map((it, i) => `
-        <li><span class="memo-n">${i + 1}</span><span><b>"${esc(it.quote)}"</b> ${esc(it.why)}</span></li>`).join("")}</ol>` : `<p class="fine">눈에 띄게 걸리는 표현은 없어요.</p>`}
+        <li><span class="memo-n">${i + 1}</span><span><b>"${esc(it.quote)}"</b> ${esc(it.why)}</span></li>`).join("")}</ol>` : (d.mode === "rule" ? `<p class="fine plain">간단 점검으로는 걸리는 표현을 찾지 못했어요. AI 점검으로 다시 확인해 보세요.</p>` : `<p class="fine">눈에 띄게 걸리는 표현은 없어요.</p>`)}
       ${d.purposeNote ? `<p class="purpose-note"><b>용건 확인</b> ${esc(d.purposeNote)}</p>` : ""}
     </section>
 

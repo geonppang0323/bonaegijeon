@@ -511,3 +511,6 @@ button { cursor: pointer; }
   .stamp, .stamp.ghost { animation: none; }
 }
 .elapsed, .took { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.stamp.plain { color: #7C7462; }
+.fine.plain { color: var(--muted); }
+.reason { display: block; margin-top: 4px; font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-all; }
