@@ -12,36 +12,51 @@ export function geminiKey() {
   return (process.env.GEMINI_API_KEY || "").trim().replace(/^["']|["']$/g, "");
 }
 
-export async function askGemini(prompt, { timeoutMs = 20000 } = {}) {
+// '생각하는 단계'를 줄여서 빠르게 답하게 한다 (모델 세대마다 설정 이름이 다름)
+function thinkingFor(model) {
+  if (/2\.5/.test(model)) return { thinkingBudget: 0 };
+  return { thinkingLevel: "low" };
+}
+
+async function callOnce(model, key, prompt, thinking) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+  const generationConfig = { responseMimeType: "application/json", temperature: 0.4, maxOutputTokens: 1500 };
+  if (thinking) generationConfig.thinkingConfig = thinking;
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig }),
+    signal: AbortSignal.timeout(20000),
+  });
+  const data = await r.json().catch(() => ({}));
+  return { r, data };
+}
+
+export async function askGemini(prompt, { timeoutMs = 25000 } = {}) {
   const key = geminiKey();
   if (!key) throw new Error("GEMINI_API_KEY 없음");
   const started = Date.now();
   let lastErr;
   for (const model of MODELS) {
     if (Date.now() - started > timeoutMs) break;
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
     let r, data;
     try {
-      r = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
-        }),
-        signal: AbortSignal.timeout(15000),
-      });
-      data = await r.json().catch(() => ({}));
+      ({ r, data } = await callOnce(model, key, prompt, thinkingFor(model)));
+      // 이 모델이 생각 설정을 모르면 설정 없이 한 번 더
+      if (r.status === 400 && /thinking/i.test(data?.error?.message || "")) {
+        console.log(`[gemini] ${model} 생각 설정 미지원 → 기본값으로 재시도`);
+        ({ r, data } = await callOnce(model, key, prompt, null));
+      }
     } catch (e) {
       console.error(`[gemini] ${model} 연결 실패: ${e.message}`);
       lastErr = e;
       continue;
     }
     if (r.ok) {
-      const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+      const text = data?.candidates?.[0]?.content?.parts?.filter((p) => !p.thought).map((p) => p.text || "").join("") || "";
       if (text) {
-        console.log(`[gemini] ${model} 사용`);
-        return text;
+        console.log(`[gemini] ${model} 사용 (${Date.now() - started}ms)`);
+        return { text, model };
       }
       lastErr = new Error("빈 응답");
       continue;
@@ -49,8 +64,8 @@ export async function askGemini(prompt, { timeoutMs = 20000 } = {}) {
     const msg = data?.error?.message || `HTTP ${r.status}`;
     console.error(`[gemini] ${model} 실패 (${r.status}): ${msg.slice(0, 140)}`);
     lastErr = new Error(msg);
-    if (r.status === 400 || r.status === 401 || r.status === 403) break; // 키 문제는 다른 모델도 같음
-    if (r.status >= 500 || r.status === 429) await sleep(500);
+    if (r.status === 401 || r.status === 403) break; // 키 문제는 다른 모델도 같음
+    if (r.status >= 500 || r.status === 429) await sleep(400);
   }
   throw lastErr || new Error("AI 응답 없음");
 }

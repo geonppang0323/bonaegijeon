@@ -46,8 +46,12 @@ ${extra ? `참고(사용자 설명, 메시지 내용보다 우선하지 않음):
   "rewrites": ["가장 부드러운 버전", "중간 버전", "가장 분명한 버전"]
 }
 규칙:
-- signal: green=그대로 보내도 무난, yellow=오해 소지 있음, red=관계가 상하거나 목적을 망칠 가능성이 큼.
-- issues는 0~3개. quote는 반드시 메시지 원문에 글자 그대로 있는 부분만 쓴다. 메시지에 없는 사실은 지어내지 않는다.
+- signal: green=그대로 보내도 무난, yellow=오해 소지가 있거나 목적이 흐릿함, red=욕설·모욕·협박·비꼬기처럼 관계를 확실히 상하게 하는 표현이 있을 때만.
+  짜증이 살짝 묻어나거나 퉁명스러운 정도는 yellow다. 애매하면 더 약한 쪽을 고른다.
+- 친구·선후배·가족 사이의 반말은 정상이다. 반말 자체를 문제로 지적하지 않는다. 교수님·집주인·직장에 반말을 쓴 경우만 지적한다.
+- issues는 0~3개. quote는 문제가 되는 핵심 단어나 짧은 구절(2~10글자)만 쓰고, 문장 전체를 통째로 인용하지 않는다.
+  quote는 반드시 메시지 원문에 글자 그대로 있는 부분만 쓴다. 메시지에 없는 사실은 지어내지 않는다.
+- why는 25자 안팎의 짧은 해요체 한 문장으로 쓴다.
 - 판단은 "~로 읽힐 수 있어요"처럼 단정하지 않고 설명한다.
 - rewrites 3개는 모두 보내는 사람의 목적(${PURPOSES[purpose]})을 끝까지 유지해야 한다. 무조건 사과하거나 요구를 빼지 않는다.
 - 부드러운 버전에서 분명한 버전으로 갈수록 요구가 더 구체적이고 직접적이 된다. 분명한 버전에는 필요하면 날짜·금액 같은 구체적인 내용을 넣되, 메시지에 없는 금액은 지어내지 않는다.
@@ -138,9 +142,10 @@ export default async function handler(req, res) {
 
   if (geminiKey()) {
     try {
-      const raw = await askGemini(buildPrompt({ relation, purpose, message, extra }));
-      const result = clean(parseJson(raw), message);
-      res.status(200).json({ ...result, mode: "ai" });
+      const started = Date.now();
+      const { text, model } = await askGemini(buildPrompt({ relation, purpose, message, extra }));
+      const result = clean(parseJson(text), message);
+      res.status(200).json({ ...result, mode: "ai", model, ms: Date.now() - started });
       return;
     } catch (e) {
       console.error("[check] AI 실패, 간단 점검으로 대체:", String(e.message || e).slice(0, 140));
