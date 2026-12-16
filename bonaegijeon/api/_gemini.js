@@ -1,9 +1,11 @@
 // Gemini 호출 (모델이 붐비거나 사라져도 다음 모델로 넘어간다)
 // 파일 이름이 _로 시작하면 Vercel에서 주소(API)로 열리지 않는다.
 
+// 순서: 주 모델 → 가볍고 빠른 모델 → 나머지
+// (붐빌 때 503이 잦으므로 가벼운 모델을 두 번째에 둔다)
 const MODELS = [
-  process.env.GEMINI_MODEL, "gemini-3.8-flash", "gemini-flash-latest",
-  "gemini-flash-lite-latest", "gemini-2.5-flash",
+  process.env.GEMINI_MODEL, "gemini-3.8-flash", "gemini-flash-lite-latest",
+  "gemini-flash-latest", "gemini-2.5-flash",
 ].filter(Boolean).filter((m, i, a) => a.indexOf(m) === i);
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -51,7 +53,7 @@ export async function askGeminiJson(prompt, { budgetMs = 24000 } = {}) {
   for (const model of MODELS) {
     const left = budgetMs - (Date.now() - started);
     if (left < 3000) { reasons.push("시간 초과"); break; }
-    const timeout = Math.min(15000, left);
+    const timeout = Math.min(11000, left);
     let r, data;
     try {
       ({ r, data } = await callOnce(model, key, prompt, thinkingFor(model), timeout));
