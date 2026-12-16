@@ -78,8 +78,13 @@ async function submit(e) {
   $("reply-body").innerHTML = `
     <div class="loading">
       <div class="stamp ghost" aria-hidden="true"><span>접수</span></div>
-      <p>받는 분 입장에서 읽어 보는 중이에요…</p>
+      <p>받는 분 입장에서 읽어 보는 중이에요… <span class="elapsed" id="elapsed">0초</span></p>
     </div>`;
+  const t0 = performance.now();
+  const timer = setInterval(() => {
+    const el = $("elapsed");
+    if (el) el.textContent = `${Math.floor((performance.now() - t0) / 1000)}초`;
+  }, 250);
   if (matchMedia("(max-width: 959px)").matches) $("reply").scrollIntoView({ behavior: "smooth", block: "start" });
 
   try {
@@ -92,7 +97,7 @@ async function submit(e) {
     if (!r.ok) throw new Error(data.error || `접수에 실패했어요 (${r.status})`);
     // 걸리는 부분은 문장에 나오는 순서대로 번호를 붙인다
     data.issues = (data.issues || []).slice().sort((a, b) => message.indexOf(a.quote) - message.indexOf(b.quote));
-    state.last = { ...data, message };
+    state.last = { ...data, message, sec: ((performance.now() - t0) / 1000).toFixed(1) };
     state.level = 1;
     renderResult();
   } catch (err) {
@@ -105,6 +110,7 @@ async function submit(e) {
       </div>`;
     $("retry").onclick = submit;
   } finally {
+    clearInterval(timer);
     btn.disabled = false;
     btn.textContent = "접수하기";
   }
@@ -200,7 +206,7 @@ function renderResult() {
       </div>
     </section>` : ""}
 
-    <p class="disclaimer">AI가 예측한 의견이에요. 실제 반응과 다를 수 있어요.</p>
+    <p class="disclaimer">AI가 예측한 의견이에요. 실제 반응과 다를 수 있어요. <span class="took">· 응답 ${esc(d.sec)}초</span></p>
   `;
 
   if ((d.rewrites || []).length === 3) {
