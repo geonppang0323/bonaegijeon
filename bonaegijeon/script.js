@@ -163,7 +163,7 @@ function renderResult() {
       </div>
     </div>
 
-    ${d.mode === "rule" ? `<p class="notice">AI 연결이 원활하지 않아 <b>간단 점검</b>만 했어요. 잠시 후 다시 접수하면 받는 분 반응과 고쳐 쓴 문장까지 받을 수 있어요.${d.reason ? `<span class="reason">사유: ${esc(d.reason)}</span>` : ""}</p>` : ""}
+    ${d.mode === "rule" ? `<p class="notice">AI 연결이 원활하지 않아 <b>간단 점검</b>만 했어요. 잠시 후 다시 접수하면 받는 분 반응과 고쳐 쓴 문장까지 받을 수 있어요.${d.reason ? `<span class="reason">사유: ${esc(d.reason)}</span>` : ""}<button type="button" class="btn retry" id="retry-ai">다시 접수하기</button></p>` : ""}
     ${d.mode === "mock" ? `<p class="notice">예시 모드로 보여주는 결과예요.</p>` : ""}
 
     <section class="block">
@@ -209,6 +209,8 @@ function renderResult() {
 
     <p class="disclaimer">AI가 예측한 의견이에요. 실제 반응과 다를 수 있어요. <span class="took">· 응답 ${esc(d.sec)}초</span></p>
   `;
+
+  if ($("retry-ai")) $("retry-ai").onclick = submit;
 
   if ((d.rewrites || []).length === 3) {
     renderDiff();
