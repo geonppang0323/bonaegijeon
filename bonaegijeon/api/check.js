@@ -1,7 +1,7 @@
 // POST /api/check  { relation, purpose, message, extra? }
 // 받는 사람 입장에서 메시지를 읽어 보고, 판정·문제 문장·반응·고쳐 쓴 문장 3단계를 돌려준다.
 // 메시지는 저장하지 않는다. (로그에도 남기지 않음)
-import { askGemini, geminiKey, parseJson } from "./_gemini.js";
+import { askGeminiJson, geminiKey } from "./_gemini.js";
 import { ruleCheck } from "./_rules.js";
 
 export const RELATIONS = {
@@ -140,25 +140,29 @@ export default async function handler(req, res) {
     return;
   }
 
+  let reason = "키 없음";
   if (geminiKey()) {
     try {
       const started = Date.now();
-      const { text, model } = await askGemini(buildPrompt({ relation, purpose, message, extra }));
-      const result = clean(parseJson(text), message);
+      const { json, model } = await askGeminiJson(buildPrompt({ relation, purpose, message, extra }));
+      const result = clean(json, message);
       res.status(200).json({ ...result, mode: "ai", model, ms: Date.now() - started });
       return;
     } catch (e) {
-      console.error("[check] AI 실패, 간단 점검으로 대체:", String(e.message || e).slice(0, 140));
+      reason = String(e.message || e).slice(0, 200);
+      console.error("[check] AI 실패, 간단 점검으로 대체:", reason);
     }
   }
 
   // AI가 안 될 때: 규칙으로 걸리는 표현만 짚어 준다
+  // 문제를 못 찾았다고 '발송 가능'을 찍지 않는다 (AI가 판단하지 못했으므로)
   const r = ruleCheck(message);
   res.status(200).json({
-    signal: r.signal,
-    verdict: r.issues.length ? "걸리는 표현이 있어요" : "눈에 띄는 문제는 없어요",
+    signal: r.issues.length ? r.signal : "plain",
+    verdict: r.issues.length ? "걸리는 표현이 있어요" : "간단 점검에서는 걸리는 표현이 없어요",
     issues: r.issues,
     feeling: "", reply: "", personas: {}, purposeNote: "", rewrites: [],
     mode: "rule",
+    reason,
   });
 }
